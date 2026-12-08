@@ -1,4 +1,5 @@
 import 'dotenv/config'
+import { Role } from './generated/prisma/enums.js'
 import { auth } from './lib/auth.js'
 import { prisma } from './lib/prisma.js'
 
@@ -22,7 +23,7 @@ if (await ctx.internalAdapter.findUserByEmail(email)) {
       email: email.toLowerCase(),
       name,
       emailVerified: true,
-      role: 'admin',
+      role: Role.admin,
     },
     { method: 'email-password' },
   )
