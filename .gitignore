@@ -6,3 +6,4 @@ dist/
 .claude/
 server/prisma/src/
 server/src/generated/
+*.tsbuildinfo
