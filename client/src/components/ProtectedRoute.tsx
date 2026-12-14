@@ -17,7 +17,7 @@ export default function ProtectedRoute() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar name={session.user.name} />
+      <Navbar name={session.user.name} isAdmin={session.user.role === 'admin'} />
       <main className="mx-auto max-w-6xl p-6">
         <Outlet />
       </main>

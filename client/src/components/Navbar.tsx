@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, NavLink, useNavigate } from 'react-router'
 import { authClient } from '@/lib/auth-client'
 
-export default function Navbar({ name }: { name: string }) {
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `text-sm font-medium ${isActive ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'}`
+
+export default function Navbar({ name, isAdmin }: { name: string; isAdmin: boolean }) {
   const navigate = useNavigate()
   const [signingOut, setSigningOut] = useState(false)
 
@@ -15,7 +18,16 @@ export default function Navbar({ name }: { name: string }) {
   return (
     <nav className="border-b border-gray-200 bg-white">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-        <span className="text-lg font-semibold text-gray-900">Helpdesk</span>
+        <div className="flex items-center gap-6">
+          <Link to="/" className="text-lg font-semibold text-gray-900">
+            Helpdesk
+          </Link>
+          {isAdmin && (
+            <NavLink to="/users" className={navLinkClass}>
+              Users
+            </NavLink>
+          )}
+        </div>
         <div className="flex items-center gap-4">
           <span className="text-sm text-gray-700">{name}</span>
           <button
