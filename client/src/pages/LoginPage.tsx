@@ -16,7 +16,7 @@ const loginSchema = z.object({
 type LoginValues = z.infer<typeof loginSchema>
 
 const baseInputClass =
-  'mt-1 block w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1'
+  'mt-1 block w-full rounded-md border px-3 py-2 text-sm shadow-xs focus:outline-hidden focus:ring-1'
 const validInputClass = 'border-gray-300 focus:border-blue-500 focus:ring-blue-500'
 const invalidInputClass = 'border-red-500 focus:border-red-500 focus:ring-red-500'
 
@@ -52,7 +52,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-sm rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
+      <div className="w-full max-w-sm rounded-lg border border-gray-200 bg-white p-8 shadow-xs">
         <h1 className="mb-1 text-2xl font-semibold text-gray-900">Sign in</h1>
         <p className="mb-6 text-sm text-gray-500">Sign in to your Helpdesk account</p>
 
@@ -106,7 +106,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="w-full cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? 'Signing in…' : 'Sign in'}
           </button>
