@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { authClient } from '@/lib/auth-client'
+import { queryClient } from '@/lib/query-client'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `text-sm font-medium ${isActive ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'}`
@@ -12,6 +13,8 @@ export default function Navbar({ name, isAdmin }: { name: string; isAdmin: boole
   async function handleSignOut() {
     setSigningOut(true)
     await authClient.signOut()
+    // Drop cached API data so the next user in this tab never sees it.
+    queryClient.clear()
     navigate('/login', { replace: true })
   }
 

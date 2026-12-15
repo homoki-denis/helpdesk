@@ -14,6 +14,7 @@ Bun workspaces monorepo:
 - `bun run dev` — run client and server together (also `dev:client`, `dev:server`)
 - `bun run --cwd server seed` — seed the admin and (optionally) a dev agent from `server/.env`
 - Typecheck: `bunx tsc --noEmit -p client` / `bunx tsc --noEmit -p server` / `bunx tsc --noEmit -p e2e`
+- Prisma CLI: the config file is `server/prisma7.config.ts`, so pass `--config prisma7.config.ts`
 - `bun run test:e2e` (or `test:e2e:ui`) — Playwright e2e tests; `bun run test:db:reset` — migrate, wipe and seed the test DB by hand
 
 ## Auth
@@ -26,21 +27,28 @@ Bun workspaces monorepo:
 - Rate limiting is enabled **only in production** (`NODE_ENV=production`, in-memory), so dev and e2e runs can sign in repeatedly. Better Auth reads the client IP from `x-helpdesk-client-ip`, which `index.ts` always overwrites with `req.ip`, so clients can't spoof it. Set `TRUST_PROXY` when deployed behind a proxy.
 - `bun run start` sets `NODE_ENV=production`; in production the server refuses a non-https `BETTER_AUTH_URL` and the seed refuses to create the dev agent.
 
+## Data fetching (client)
+
+- **Always use TanStack Query + axios for data fetching.** Never call `fetch`, and never load data in `useEffect` + `useState`.
+- HTTP goes through the shared axios instance `api` (`client/src/lib/api.ts`, `baseURL: '/api'`, so paths are like `api.get('/users')`). Non-2xx responses reject.
+- Reads use `useQuery`; writes use `useMutation` and invalidate the affected query keys on success. Pass the query's `signal` to axios: `queryFn: async ({ signal }) => (await api.get<T>('/users', { signal })).data`.
+- Render from `isPending` / `isError` / `data`. Query keys are arrays starting with the resource name (`['users']`, `['users', id]`).
+- The single `QueryClient` lives in `client/src/lib/query-client.ts` (provided in `main.tsx`): no retries on 4xx, one retry otherwise. The Navbar calls `queryClient.clear()` on sign-out; keep that so cached data never leaks to the next user.
+- Exception: auth (sign-in, sign-out, session) goes through Better Auth's `authClient`, not axios.
+
 ## Client routing
 
 - `ProtectedRoute` — requires a session, renders `Navbar` + `<Outlet />`.
 - `AdminRoute` — nested inside `ProtectedRoute`; redirects non-admins to `/`.
 - Admin-only pages go under `AdminRoute` in `App.tsx`; admin-only nav links are gated by Navbar's `isAdmin` prop.
-- `/users` — admin user management page (currently a heading only).
+- `/users` — admin user list (table of name, email, role, created), backed by `GET /api/users` (`server/src/routes/users.ts`, `requireAdmin`, explicit `select` so no sensitive fields leak).
 
-## E2E testing (Playwright)
+## E2E testing
 
-- `playwright.config.ts` at the root, tests in `e2e/` (Chromium only, `workers: 1` because tests share one DB).
-- All test settings live in `server/.env.test` (gitignored; template in `.env.test.example`): `NODE_ENV=test`, a **separate database** (`helpdesk_test`), server on 3001, client on 5174 — so it runs alongside `bun run dev`. The config loads that file, so tests read seeded credentials from `process.env.SEED_*`.
-- Playwright starts the server (`server` script `start:test`, `bun --env-file=.env.test`) and Vite (with `API_URL` pointing its `/api` proxy at 3001), then `e2e/global-setup.ts` runs `test:db:reset`.
-- `test:db:reset` (`server/src/scripts/reset-test-db.ts`) runs `prisma migrate deploy` (creates the DB if missing), truncates every table except `_prisma_migrations`, then runs the seed. It refuses unless `NODE_ENV=test` and the DB name ends in `_test`.
-- Test accounts: `admin@example.com` / `agent@example.com`, both `password123`.
-- Prisma's config file is `server/prisma7.config.ts`, so Prisma CLI calls need `--config prisma7.config.ts`.
+- **Use the `e2e-test-writer` subagent (`.claude/agents/e2e-test-writer.md`) to write, extend, fix or debug E2E tests.** It holds the Playwright setup details and test conventions; don't write tests in `e2e/` directly.
+- Run output goes to `e2e/test-results/` and `e2e/playwright-report/` (gitignored), not the repo root.
+- Tests run against a separate database (`helpdesk_test`, configured in `server/.env.test`) and separate ports (3001/5174), never the dev database.
+- When changing the test setup (`playwright.config.ts`, `e2e/global-setup.ts`, `server/.env.test`, `server/src/scripts/reset-test-db.ts`), update the subagent's instructions to match.
 
 ## Dev accounts
 

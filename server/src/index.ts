@@ -5,6 +5,7 @@ import { toNodeHandler } from 'better-auth/node'
 import { auth, CLIENT_IP_HEADER } from './lib/auth.js'
 import { prisma } from './lib/prisma.js'
 import { requireAuth } from './middleware/requireAuth.js'
+import { usersRouter } from './routes/users.js'
 
 const app = express()
 const PORT = process.env.PORT ?? 3000
@@ -40,6 +41,8 @@ app.get('/api/health', async (_req, res) => {
 app.get('/api/me', requireAuth, (_req, res) => {
   res.json(res.locals.user)
 })
+
+app.use('/api/users', usersRouter)
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`)
