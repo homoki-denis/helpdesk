@@ -14,6 +14,7 @@ Bun workspaces monorepo:
 - `bun run dev` — run client and server together (also `dev:client`, `dev:server`)
 - `bun run --cwd server seed` — seed the admin and (optionally) a dev agent from `server/.env`
 - Typecheck: `bunx tsc --noEmit -p client` / `bunx tsc --noEmit -p server` / `bunx tsc --noEmit -p e2e`
+- Prisma CLI: the config file is `server/prisma7.config.ts`, so pass `--config prisma7.config.ts`
 - `bun run test:e2e` (or `test:e2e:ui`) — Playwright e2e tests; `bun run test:db:reset` — migrate, wipe and seed the test DB by hand
 
 ## Auth
@@ -33,14 +34,11 @@ Bun workspaces monorepo:
 - Admin-only pages go under `AdminRoute` in `App.tsx`; admin-only nav links are gated by Navbar's `isAdmin` prop.
 - `/users` — admin user management page (currently a heading only).
 
-## E2E testing (Playwright)
+## E2E testing
 
-- `playwright.config.ts` at the root, tests in `e2e/` (Chromium only, `workers: 1` because tests share one DB).
-- All test settings live in `server/.env.test` (gitignored; template in `.env.test.example`): `NODE_ENV=test`, a **separate database** (`helpdesk_test`), server on 3001, client on 5174 — so it runs alongside `bun run dev`. The config loads that file, so tests read seeded credentials from `process.env.SEED_*`.
-- Playwright starts the server (`server` script `start:test`, `bun --env-file=.env.test`) and Vite (with `API_URL` pointing its `/api` proxy at 3001), then `e2e/global-setup.ts` runs `test:db:reset`.
-- `test:db:reset` (`server/src/scripts/reset-test-db.ts`) runs `prisma migrate deploy` (creates the DB if missing), truncates every table except `_prisma_migrations`, then runs the seed. It refuses unless `NODE_ENV=test` and the DB name ends in `_test`.
-- Test accounts: `admin@example.com` / `agent@example.com`, both `password123`.
-- Prisma's config file is `server/prisma7.config.ts`, so Prisma CLI calls need `--config prisma7.config.ts`.
+- **Use the `e2e-test-writer` subagent (`.claude/agents/e2e-test-writer.md`) to write, extend, fix or debug E2E tests.** It holds the Playwright setup details and test conventions; don't write tests in `e2e/` directly.
+- Tests run against a separate database (`helpdesk_test`, configured in `server/.env.test`) and separate ports (3001/5174), never the dev database.
+- When changing the test setup (`playwright.config.ts`, `e2e/global-setup.ts`, `server/.env.test`, `server/src/scripts/reset-test-db.ts`), update the subagent's instructions to match.
 
 ## Dev accounts
 
