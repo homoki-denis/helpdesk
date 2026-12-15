@@ -9,12 +9,16 @@ const clientURL = process.env.CLIENT_URL!
 
 export default defineConfig({
   testDir: './e2e',
+  // Keep run output next to the tests instead of the repo root (both gitignored).
+  outputDir: './e2e/test-results',
   // Every test shares one database, so run them one at a time.
   fullyParallel: false,
   workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  reporter: process.env.CI ? 'github' : 'html',
+  reporter: process.env.CI
+    ? 'github'
+    : [['html', { outputFolder: './e2e/playwright-report' }]],
   // Migrates, wipes and seeds the test database before the run.
   globalSetup: './e2e/global-setup.ts',
   use: {

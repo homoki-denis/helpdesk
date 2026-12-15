@@ -1,4 +1,12 @@
-import { accounts, expect, signInViaApi, test, type Role } from './fixtures'
+import {
+  accounts,
+  expect,
+  holdRequests,
+  loadingStatus,
+  signInViaApi,
+  test,
+  type Role,
+} from './fixtures'
 
 interface UserListItem {
   id: string
@@ -129,23 +137,24 @@ test.describe('Users page (admin)', () => {
     await expect(bodyRows.locator('td:nth-child(2)')).toHaveText(users.map((u) => u.email))
   })
 
-  test('shows a loading message until the users arrive', async ({ adminPage: page }) => {
-    let release!: () => void
-    const released = new Promise<void>((resolve) => (release = resolve))
-    await page.route('**/api/users', async (route) => {
-      await released
-      await route.continue()
-    })
+  test('shows a skeleton status region instead of the table until the users arrive', async ({
+    adminPage: page,
+  }) => {
+    const release = await holdRequests(page, '**/api/users')
 
     await page.goto('/users')
 
-    await expect(page.getByText('Loading users…')).toBeVisible()
-    await expect(page.getByRole('table')).toBeHidden()
+    const skeleton = loadingStatus(page, 'Loading users…')
+    await expect(skeleton).toBeVisible()
+    await expect(skeleton.locator('[data-slot="skeleton"]').first()).toBeVisible()
+    await expect(page.getByRole('table')).toHaveCount(0)
+    await expect(page.getByText(/^\d+ users?$/)).toHaveCount(0)
 
     release()
 
     await expect(page.getByRole('table')).toBeVisible()
-    await expect(page.getByText('Loading users…')).toBeHidden()
+    await expect(skeleton).toHaveCount(0)
+    await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0)
   })
 
   test('shows an error alert when the users request fails', async ({ adminPage: page }) => {
@@ -157,7 +166,7 @@ test.describe('Users page (admin)', () => {
 
     await expect(page.getByRole('alert')).toHaveText('Failed to load users. Please try again.')
     await expect(page.getByRole('table')).toBeHidden()
-    await expect(page.getByText('Loading users…')).toBeHidden()
+    await expect(loadingStatus(page, 'Loading users…')).toHaveCount(0)
     await expect(page.getByText(/^\d+ users?$/)).toBeHidden()
   })
 

@@ -45,6 +45,28 @@ export async function submitLoginForm(page: Page, email: string, password: strin
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
 
+/**
+ * Holds every request matching `url` until the returned function is called,
+ * so a test can assert a loading state deterministically.
+ */
+export async function holdRequests(page: Page, url: string): Promise<() => void> {
+  let release!: () => void
+  const released = new Promise<void>((resolve) => (release = resolve))
+  await page.route(url, async (route) => {
+    await released
+    await route.continue()
+  })
+  return release
+}
+
+/**
+ * A loading region: `role="status"` with an sr-only label. `status` takes its
+ * accessible name from the author only (not its content), so match the label as text.
+ */
+export function loadingStatus(page: Page, label: string) {
+  return page.getByRole('status').filter({ hasText: label })
+}
+
 type Fixtures = {
   /** A page whose context is signed in as the seeded admin. */
   adminPage: Page

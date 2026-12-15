@@ -27,6 +27,15 @@ Bun workspaces monorepo:
 - Rate limiting is enabled **only in production** (`NODE_ENV=production`, in-memory), so dev and e2e runs can sign in repeatedly. Better Auth reads the client IP from `x-helpdesk-client-ip`, which `index.ts` always overwrites with `req.ip`, so clients can't spoof it. Set `TRUST_PROXY` when deployed behind a proxy.
 - `bun run start` sets `NODE_ENV=production`; in production the server refuses a non-https `BETTER_AUTH_URL` and the seed refuses to create the dev agent.
 
+## Data fetching (client)
+
+- **Always use TanStack Query + axios for data fetching.** Never call `fetch`, and never load data in `useEffect` + `useState`.
+- HTTP goes through the shared axios instance `api` (`client/src/lib/api.ts`, `baseURL: '/api'`, so paths are like `api.get('/users')`). Non-2xx responses reject.
+- Reads use `useQuery`; writes use `useMutation` and invalidate the affected query keys on success. Pass the query's `signal` to axios: `queryFn: async ({ signal }) => (await api.get<T>('/users', { signal })).data`.
+- Render from `isPending` / `isError` / `data`. Query keys are arrays starting with the resource name (`['users']`, `['users', id]`).
+- The single `QueryClient` lives in `client/src/lib/query-client.ts` (provided in `main.tsx`): no retries on 4xx, one retry otherwise. The Navbar calls `queryClient.clear()` on sign-out; keep that so cached data never leaks to the next user.
+- Exception: auth (sign-in, sign-out, session) goes through Better Auth's `authClient`, not axios.
+
 ## Client routing
 
 - `ProtectedRoute` — requires a session, renders `Navbar` + `<Outlet />`.
@@ -37,6 +46,7 @@ Bun workspaces monorepo:
 ## E2E testing
 
 - **Use the `e2e-test-writer` subagent (`.claude/agents/e2e-test-writer.md`) to write, extend, fix or debug E2E tests.** It holds the Playwright setup details and test conventions; don't write tests in `e2e/` directly.
+- Run output goes to `e2e/test-results/` and `e2e/playwright-report/` (gitignored), not the repo root.
 - Tests run against a separate database (`helpdesk_test`, configured in `server/.env.test`) and separate ports (3001/5174), never the dev database.
 - When changing the test setup (`playwright.config.ts`, `e2e/global-setup.ts`, `server/.env.test`, `server/src/scripts/reset-test-db.ts`), update the subagent's instructions to match.
 
