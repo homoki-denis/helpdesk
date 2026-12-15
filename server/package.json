@@ -7,7 +7,9 @@
     "dev": "bun --watch src/index.ts",
     "build": "bun build src/index.ts --outdir dist --target node",
     "start": "NODE_ENV=production node dist/index.js",
-    "seed": "bun src/seed.ts"
+    "seed": "bun src/seed.ts",
+    "start:test": "bun --env-file=.env.test src/index.ts",
+    "test:db:reset": "bun --env-file=.env.test src/scripts/reset-test-db.ts && bun --env-file=.env.test src/seed.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

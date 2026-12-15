@@ -12,7 +12,8 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',
+        // Overridden by Playwright to point at the test server.
+        target: process.env.API_URL ?? 'http://localhost:3000',
         changeOrigin: true,
       },
     },
