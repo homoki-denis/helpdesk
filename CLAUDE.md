@@ -32,7 +32,7 @@ Bun workspaces monorepo:
 - `ProtectedRoute` — requires a session, renders `Navbar` + `<Outlet />`.
 - `AdminRoute` — nested inside `ProtectedRoute`; redirects non-admins to `/`.
 - Admin-only pages go under `AdminRoute` in `App.tsx`; admin-only nav links are gated by Navbar's `isAdmin` prop.
-- `/users` — admin user management page (currently a heading only).
+- `/users` — admin user list (table of name, email, role, created), backed by `GET /api/users` (`server/src/routes/users.ts`, `requireAdmin`, explicit `select` so no sensitive fields leak).
 
 ## E2E testing
 

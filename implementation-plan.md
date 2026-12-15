@@ -39,7 +39,7 @@
 
 ## Phase 4 — User Management (Admin)
 
-- [ ] `GET /admin/users` — list all agents
+- [x] `GET /admin/users` — list all agents (built as `GET /api/users`, lists all users)
 - [ ] `POST /admin/users` — create a new agent (admin only)
 - [ ] `PATCH /admin/users/:id` — update agent details
 - [ ] `DELETE /admin/users/:id` — deactivate agent
