@@ -15,6 +15,7 @@ Bun workspaces monorepo:
 - `bun run --cwd server seed` — seed the admin and (optionally) a dev agent from `server/.env`
 - Typecheck: `bunx tsc --noEmit -p client` / `bunx tsc --noEmit -p server` / `bunx tsc --noEmit -p e2e`
 - Prisma CLI: the config file is `server/prisma7.config.ts`, so pass `--config prisma7.config.ts`
+- `bun run test` — client component tests (Vitest); `bun run --cwd client test:watch` for watch mode
 - `bun run test:e2e` (or `test:e2e:ui`) — Playwright e2e tests; `bun run test:db:reset` — migrate, wipe and seed the test DB by hand
 
 ## Auth
@@ -42,6 +43,12 @@ Bun workspaces monorepo:
 - `AdminRoute` — nested inside `ProtectedRoute`; redirects non-admins to `/`.
 - Admin-only pages go under `AdminRoute` in `App.tsx`; admin-only nav links are gated by Navbar's `isAdmin` prop.
 - `/users` — admin user list (table of name, email, role, created), backed by `GET /api/users` (`server/src/routes/users.ts`, `requireAdmin`, explicit `select` so no sensitive fields leak).
+
+## Component testing
+
+- Vitest + React Testing Library + jest-dom, configured in the `test` block of `client/vite.config.ts` (jsdom). Tests sit next to the component as `*.test.tsx` under `client/src`.
+- Render components that use queries with `renderWithQueryClient` (`client/src/test/render.tsx`: fresh `QueryClient` per test, retries off). Mock the API with `vi.mock('@/lib/api', ...)` and `vi.mocked(api.get)`; don't hit the network.
+- Query by role/label/text like a user would; check loading (skeleton `role="status"`), error (`role="alert"`), empty and success states.
 
 ## E2E testing
 
