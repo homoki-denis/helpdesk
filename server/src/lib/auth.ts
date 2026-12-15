@@ -32,11 +32,11 @@ export const auth = betterAuth({
   // Accounts are created by admins only; remove the public sign-up route entirely.
   disabledPaths: ['/sign-up/email'],
   trustedOrigins: [process.env.CLIENT_URL ?? 'http://localhost:5173'],
-  // On in every environment, not just when NODE_ENV=production. Better Auth's built-in
+  // Production only, so dev and e2e test runs can sign in repeatedly. Better Auth's built-in
   // rules already apply a stricter limit to /sign-in/email. In-memory storage is fine
   // for a single server instance; switch to 'database' if we ever run several.
   rateLimit: {
-    enabled: true,
+    enabled: isProduction,
     storage: 'memory',
   },
   advanced: {
