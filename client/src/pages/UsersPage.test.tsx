@@ -134,6 +134,13 @@ describe('UsersPage', () => {
     expect(screen.queryByText(/\d+ users?$/)).not.toBeInTheDocument()
   })
 
+  it('shows the "New user" button in every state, even while loading', () => {
+    getMock.mockReturnValue(new Promise(() => {}))
+    renderPage()
+
+    expect(screen.getByRole('button', { name: 'New user' })).toBeInTheDocument()
+  })
+
   it('renders user-supplied text as text, not HTML', async () => {
     respondWith([{ ...agent, name: '<img src=x onerror=alert(1)>' }])
     renderPage()
