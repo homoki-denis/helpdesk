@@ -10,6 +10,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { api } from '@/lib/api'
+import CreateUserDialog from './CreateUserDialog'
 
 interface UserListItem {
   id: string
@@ -28,13 +29,16 @@ export default function UsersPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-baseline gap-3">
-        <h1 className="text-xl font-bold">Users</h1>
-        {users && (
-          <span className="text-sm text-gray-500">
-            {users.length} {users.length === 1 ? 'user' : 'users'}
-          </span>
-        )}
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="flex items-baseline gap-3">
+          <h1 className="text-xl font-bold">Users</h1>
+          {users && (
+            <span className="text-sm text-gray-500">
+              {users.length} {users.length === 1 ? 'user' : 'users'}
+            </span>
+          )}
+        </div>
+        <CreateUserDialog />
       </div>
 
       {isPending && <UsersTableSkeleton />}

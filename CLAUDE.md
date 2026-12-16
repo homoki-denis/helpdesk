@@ -20,7 +20,7 @@ Bun workspaces monorepo:
 
 ## Auth
 
-- Better Auth with email/password; **public sign-up is disabled** (`disableSignUp` + `/sign-up/email` removed). Accounts are created by the seed script or, later, by admins.
+- Better Auth with email/password; **public sign-up is disabled** (`disableSignUp` + `/sign-up/email` removed). Accounts are created by the seed script or by admins on the Users page.
 - `user.role` is a Prisma enum `Role` (`admin` | `agent`), declared as a Better Auth additional field with `input: false`.
 - The client mirrors that field with `inferAdditionalFields` in `client/src/lib/auth-client.ts` so `session.user.role` is typed — keep it in sync with `server/src/lib/auth.ts`.
 - Vite proxies `/api` to the server, so the auth client uses the default same-origin base path.
@@ -42,7 +42,9 @@ Bun workspaces monorepo:
 - `ProtectedRoute` — requires a session, renders `Navbar` + `<Outlet />`.
 - `AdminRoute` — nested inside `ProtectedRoute`; redirects non-admins to `/`.
 - Admin-only pages go under `AdminRoute` in `App.tsx`; admin-only nav links are gated by Navbar's `isAdmin` prop.
-- `/users` — admin user list (table of name, email, role, created), backed by `GET /api/users` (`server/src/routes/users.ts`, `requireAdmin`, explicit `select` so no sensitive fields leak).
+- `/users` — admin user list (table of name, email, role, created), backed by `GET /api/users` (`server/src/routes/users.ts`, `requireAdmin`, explicit `publicUserSelect` so no sensitive fields leak).
+- "New user" dialog (`client/src/pages/CreateUserDialog.tsx`) → `POST /api/users` (`requireAdmin`, zod-validated; 400/409/201). New users are always `agent`; the role is never read from the body. The client and server zod schemas are duplicated, so keep them in sync.
+- Accounts (seed and API) are created with `createUserWithPassword` in `server/src/lib/users.ts`. It hashes with Better Auth's hasher and writes the user and credential account in one nested Prisma create.
 
 ## Component testing
 

@@ -1,36 +1,19 @@
 import 'dotenv/config'
 import { Role } from './generated/prisma/enums.js'
-import { auth } from './lib/auth.js'
 import { prisma } from './lib/prisma.js'
-
-// Public sign-up is disabled, so create users directly via Better Auth internals.
-const ctx = await auth.$context
-
-const { minPasswordLength, maxPasswordLength } = ctx.password.config
+import { createUserWithPassword, EmailTakenError } from './lib/users.js'
 
 async function seedUser(email: string, password: string, name: string, role: Role) {
-  // We hash directly below, which skips Better Auth's own password checks, so enforce them here.
-  if (password.length < minPasswordLength || password.length > maxPasswordLength) {
-    throw new Error(
-      `Password for ${email} must be ${minPasswordLength}-${maxPasswordLength} characters`,
-    )
+  try {
+    await createUserWithPassword({ name, email, password, role })
+    console.log(`Created ${role} ${email}`)
+  } catch (error) {
+    if (error instanceof EmailTakenError) {
+      console.log(`${role} ${email} already exists, skipping`)
+      return
+    }
+    throw error
   }
-  if (await ctx.internalAdapter.findUserByEmail(email)) {
-    console.log(`${role} ${email} already exists, skipping`)
-    return
-  }
-  const hash = await ctx.password.hash(password)
-  const user = await ctx.internalAdapter.createUser(
-    { email: email.toLowerCase(), name, emailVerified: true, role },
-    { method: 'email-password' },
-  )
-  await ctx.internalAdapter.linkAccount({
-    userId: user.id,
-    providerId: 'credential',
-    accountId: user.id,
-    password: hash,
-  })
-  console.log(`Created ${role} ${email}`)
 }
 
 const { SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, SEED_AGENT_EMAIL, SEED_AGENT_PASSWORD } = process.env
